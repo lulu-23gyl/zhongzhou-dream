@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>中轴织梦录 - 副本体验</title>
+<style>
+* {box-sizing: border-box; font-family: 微软雅黑, 宋体;}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: url('bg_start.jpg') center/cover no-repeat fixed;
+  color: #f5e6d3;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px;
+  text-align: center;
+}
+
+.title {
+  font-size: 48px;
+  color: #e9c489;
+  margin-bottom: 60px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.subtitle {
+  font-size: 24px;
+  color: #f5e6d3;
+  margin-bottom: 40px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-bottom: 60px;
+  max-width: 1200px;
+  width: 100%;
+}
+
+.character-card {
+  background: rgba(0,0,0,0.8);
+  border: 2px solid #e9c489;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  min-height: 320px;
+}
+
+.character-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 8px 24px rgba(233,196,137,0.4);
+  border-color: #f9d79a;
+}
+
+.character-card img {
+  width: 120px;
+  height: 180px;
+  object-fit: contain;
+  margin-bottom: 16px;
+}
+
+.character-card h3 {
+  color: #e9c489;
+  margin: 8px 0;
+  font-size: 18px;
+}
+
+.character-card p {
+  color: #f5e6d3;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.button-container {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+.btn {
+  padding: 12px 24px;
+  background: #9a3333;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.btn:hover {
+  background: #b83b3b;
+  transform: translateY(-2px);
+}
+
+/* 未开放提示 */
+#not-open-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.95);
+  border: 2px solid #e9c489;
+  border-radius: 14px;
+  padding: 30px 40px;
+  max-width: 450px;
+  z-index: 11000;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(233,196,137,0.5);
+  display: none;
+}
+
+#not-open-modal h3 {
+  color: #e9c489;
+  margin-top: 0;
+  font-size: 24px;
+}
+
+#not-open-modal p {
+  color: #f5e6d3;
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+
+/* 背景装饰 */
+.decoration {
+  position: fixed;
+  z-index: -1;
+  opacity: 0.2;
+}
+
+.decoration.top-left {
+  top: 20px;
+  left: 20px;
+  width: 150px;
+  height: 150px;
+  background: url('bg_start.jpg') center/cover;
+  border-radius: 50%;
+}
+
+.decoration.bottom-right {
+  bottom: 20px;
+  right: 20px;
+  width: 200px;
+  height: 200px;
+  background: url('bg_end.jpg') center/cover;
+  border-radius: 50%;
+}
+</style>
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="decoration top-left"></div>
+  <div class="decoration bottom-right"></div>
+
+  <div class="container">
+    <h1 class="title">中轴织梦录</h1>
+    <h2 class="subtitle">角色选择</h2>
+    
+    <div class="character-grid">
+      <div class="character-card" onclick="selectCharacter('贵妃')">
+        <img src="贵妃.png" alt="贵妃">
+        <h3>贵妃</h3>
+        <p>深宫之中的尊贵妃嫔，体验中轴线礼制与权谋</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('读书人')">
+        <img src="读书人.png" alt="读书人">
+        <h3>读书人</h3>
+        <p>饱读诗书的文人，探索中轴线文化与历史</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('民间女子')">
+        <img src="民间女子.png" alt="民间女子">
+        <h3>民间女子</h3>
+        <p>普通百姓，感受中轴线与市井生活的联系</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('农民')">
+        <img src="农民.png" alt="农民">
+        <h3>农民</h3>
+        <p>勤劳朴实的农民，见证中轴线的变迁</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('商人')">
+        <img src="商人.png" alt="商人">
+        <h3>商人</h3>
+        <p>精明能干的商人，体验中轴线周边的商业文化</p>
+      </div>
+    </div>
+    
+    <div class="button-container">
+      <button class="btn" onclick="window.close(); window.opener && (window.opener.location.href='/workshop');">返回主游戏</button>
+    </div>
+  </div>
+
+  <!-- 未开放提示 -->
+  <div id="not-open-modal">
+    <h3>剧情暂未开放</h3>
+    <p>该角色的剧情正在开发中，敬请期待！</p>
+    <button class="btn" onclick="closeNotOpenModal()">关闭</button>
+  </div>
+
+  <script>
+    function selectCharacter(character) {
+      if (character === "贵妃") {
+        // 进入贵妃剧情
+        window.location.href = "贵妃剧情.html";
+      } else {
+        // 其他角色显示未开放提示
+        const modal = document.getElementById("not-open-modal");
+        if (modal) {
+          modal.style.display = "block";
+        }
+      }
+    }
+
+    function closeNotOpenModal() {
+      const modal = document.getElementById("not-open-modal");
+      if (modal) {
+        modal.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --palace-red: #C8102E;
+  --palace-gold: #D4AF37;
+  --palace-dark: #8B0000;
+  --rice-paper: #F5F0E6;
+  --ink-black: #2C2C2C;
+}
+
+body {
+  background-color: var(--rice-paper);
+  min-height: 100vh;
+  font-family: 'Noto Serif SC', 'SimSun', serif;
+}
+
+.bg-paper {
+  background: linear-gradient(135deg, #F5F0E6 0%, #EDE4D3 50%, #F5F0E6 100%);
+  background-size: 100% 100%;
+}
+
+.bg-paper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.btn-primary {
+  @apply bg-palace-red text-white font-semibold py-3 px-6 rounded-lg;
+  @apply hover:bg-palace-dark transition-all duration-300;
+  @apply shadow-lg hover:shadow-xl;
+  border: 2px solid transparent;
+}
+
+.btn-primary:hover {
+  border-color: var(--palace-gold);
+}
+
+.btn-gold {
+  @apply bg-gradient-to-r from-palace-gold to-yellow-500 text-palace-dark font-semibold py-3 px-6 rounded-lg;
+  @apply hover:from-yellow-500 hover:to-palace-gold transition-all duration-300;
+  @apply shadow-lg hover:shadow-xl;
+  border: 2px solid var(--palace-gold);
+}
+
+.input-guofeng {
+  @apply w-full px-4 py-3 rounded-lg border-2 border-palace-gold/30;
+  @apply bg-rice-paper/80 text-ink-black;
+  @apply focus:border-palace-gold focus:outline-none focus:ring-2 focus:ring-palace-gold/20;
+  @apply transition-all duration-300;
+}
+
+.card-guofeng {
+  @apply bg-rice-paper rounded-xl shadow-lg;
+  border: 2px solid var(--palace-gold);
+  background: linear-gradient(145deg, rgba(245, 240, 230, 0.7) 0%, rgba(237, 228, 211, 0.7) 100%);
+}
+
+.title-calligraphy {
+  font-family: 'Ma Shan Zheng', 'STKaiti', 'KaiTi', serif;
+  color: var(--palace-red);
+  text-shadow: 2px 2px 4px rgba(200, 16, 46, 0.2);
+}
+
+.cloud-decoration {
+  position: relative;
+}
+
+.cloud-decoration::before,
+.cloud-decoration::after {
+  content: '☁';
+  position: absolute;
+  font-size: 1.5rem;
+  color: var(--palace-gold);
+  opacity: 0.3;
+}
+
+.cloud-decoration::before {
+  top: -10px;
+  left: -20px;
+}
+
+.cloud-decoration::after {
+  bottom: -10px;
+  right: -20px;
+}
+
+.scroll-bg {
+  background: linear-gradient(to bottom, 
+    rgba(245, 240, 230, 0.7) 0%, 
+    rgba(237, 228, 211, 0.7) 10%, 
+    rgba(245, 240, 230, 0.7) 50%, 
+    rgba(237, 228, 211, 0.7) 90%, 
+    rgba(245, 240, 230, 0.7) 100%
+  );
+  border-left: 8px solid var(--palace-gold);
+  border-right: 8px solid var(--palace-gold);
+  position: relative;
+}
+
+.scroll-bg::before,
+.scroll-bg::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 20px;
+  background: var(--palace-gold);
+}
+
+.scroll-bg::before {
+  top: 0;
+  border-radius: 10px 10px 0 0;
+}
+
+.scroll-bg::after {
+  bottom: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.rtl {
+  direction: rtl;
+  text-align: right;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, 
+    var(--palace-gold) 0%, 
+    #FFD700 50%, 
+    var(--palace-gold) 100%
+  );
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

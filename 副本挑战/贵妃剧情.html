@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>北京中轴线·贵妃宫传</title>
+<style>
+*{box-sizing:border-box;font-family:微软雅黑,宋体}
+html,body{
+  margin:0;padding:0;
+  background:#2b2622;color:#f5e6d3;line-height:1.8;
+  overflow:hidden;
+}
+
+/* 16:9 横屏布局 */
+#game-container{
+  position:relative;
+  width:100vw;
+  height:56.25vw; /* 16:9比例 */
+  max-width:1920px;
+  max-height:1080px;
+  margin:0 auto;
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  overflow:visible !important;
+  background-color: transparent;
+}
+
+#bg-img{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  z-index:0;
+}
+
+#avatar{
+  position:absolute;bottom:20px;left:20px;
+  height:65%;max-width:25%;object-fit:contain;
+  z-index:2;pointer-events:none;
+  object-position: bottom left;
+}
+
+.story-box{
+  position:absolute;bottom:20px;left:25%;
+  width:70%;max-width:800px;
+  background:rgba(0,0,0,0.9);
+  padding:26px 30px;border-radius:14px;
+  z-index:9999;
+  box-shadow:0 0 20px rgba(233,196,137,0.3);
+  border:1px solid rgba(233,196,137,0.5);
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+.title{font-size:20px;color:#e9c489;margin-bottom:10px;font-weight:bold}
+.content{font-size:16px;min-height:150px;white-space:pre-line;color:#f5e6d3;line-height:1.8}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.choice{padding:12px;background:#9a3333;color:white;border:none;border-radius:8px}
+.choice:hover{background:#b83b3b}
+
+/* 剧情进度条 */
+.progress-container{
+  position:absolute;top:40px;left:50%;transform:translateX(-50%);
+  width:80%;max-width:800px;
+  height:10px;background:rgba(255,255,255,0.2);
+  border-radius:5px;z-index:9999;
+}
+
+.progress-bar{
+  height:100%;background:#e9c489;border-radius:5px;
+  width:0%;transition:width 0.5s ease;
+}
+
+.progress-text{
+  position:absolute;top:-20px;left:0;
+  font-size:12px;color:#e9c489;
+}
+.title{font-size:20px;color:#e9c489;margin-bottom:10px}
+.content{font-size:16px;min-height:120px;white-space:pre-line}
+
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.choice{padding:12px;background:#9a3333;color:white;border:none;border-radius:8px}
+.choice:hover{background:#b83b3b}
+
+.control{position:fixed;top:10px;right:10px;display:flex;gap:8px;z-index:9999}
+.control button{padding:8px 10px;background:#333;color:white;border:none;border-radius:6px}
+
+.map{position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.6);padding:10px;border-radius:8px;font-size:12px;z-index:9999}
+.map button{margin:2px;padding:4px 6px;background:#882a2a;color:white;border:none;border-radius:4px}
+
+/* 文化小弹窗样式 */
+.culture-modal{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,0,0,0.9);border:2px solid #e9c489;border-radius:14px;
+  padding:24px 30px;max-width:500px;z-index:10000;
+  box-shadow:0 0 30px rgba(233,196,137,0.3);
+}
+.culture-modal h3{
+  color:#e9c489;margin-top:0;font-size:18px;
+}
+.culture-modal p{
+  color:#f5e6d3;line-height:1.6;
+}
+.culture-modal .modal-close{
+  margin-top:16px;padding:8px 16px;background:#9a3333;color:white;
+  border:none;border-radius:6px;cursor:pointer;
+}
+.culture-modal .modal-close:hover{background:#b83b3b}
+
+
+
+/* 知识科普弹窗 */
+.knowledge-modal{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,0,0,0.9);border:2px solid #e9c489;border-radius:14px;
+  padding:24px 30px;max-width:600px;max-height:80vh;overflow-y:auto;
+  z-index:10000;
+  box-shadow:0 0 30px rgba(233,196,137,0.3);
+}
+.knowledge-modal h3{
+  color:#e9c489;margin-top:0;font-size:18px;
+}
+.knowledge-item{
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(233,196,137,0.2);
+}
+.knowledge-item h4{
+  color:#e9c489;margin:8px 0;
+}
+.knowledge-item p{
+  color:#f5e6d3;line-height:1.6;font-size:14px;
+}
+.knowledge-modal .modal-close{
+  margin-top:16px;padding:8px 16px;background:#9a3333;color:white;
+  border:none;border-radius:6px;cursor:pointer;
+}
+
+.typing-cursor{opacity:1;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* 副本体验界面 */
+#copy-experience{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:url('bg_start.jpg') center/cover no-repeat;
+  z-index:10000;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+#copy-experience h2{
+  font-size:36px;color:#e9c489;margin-bottom:40px;
+  text-shadow:2px 2px 4px rgba(0,0,0,0.8);
+}
+
+.character-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:30px;
+  max-width:900px;
+  margin-bottom:40px;
+}
+
+.character-card{
+  background:rgba(0,0,0,0.8);
+  border:2px solid #e9c489;
+  border-radius:14px;
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  transition:all 0.3s ease;
+}
+
+.character-card:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 20px rgba(233,196,137,0.5);
+}
+
+.character-card img{
+  width:120px;height:180px;
+  object-fit:contain;
+  margin-bottom:15px;
+}
+
+.character-card h3{
+  color:#e9c489;margin:10px 0;
+}
+
+.character-card p{
+  color:#f5e6d3;font-size:14px;
+}
+
+.back-button{
+  padding:12px 24px;background:#9a3333;color:white;
+  border:none;border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+  transition:background 0.3s ease;
+}
+
+.back-button:hover{
+  background:#b83b3b;
+}
+
+/* 未开放提示 */
+#not-open-modal{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,0,0,0.9);border:2px solid #e9c489;border-radius:14px;
+  padding:24px 30px;max-width:400px;z-index:11000;
+  text-align:center;
+  box-shadow:0 0 30px rgba(233,196,137,0.3);
+  display:none;
+}
+
+#not-open-modal h3{
+  color:#e9c489;margin-top:0;
+}
+
+#not-open-modal p{
+  color:#f5e6d3;margin-bottom:20px;
+}
+
+/* 主界面按钮 */
+#main-menu{
+  position:fixed;top:10px;left:10px;z-index:9999;
+}
+
+#copy-experience-btn{
+  padding:10px 16px;background:#9a3333;color:white;
+  border:none;border-radius:6px;cursor:pointer;
+  font-size:14px;
+  margin-right:10px;
+}
+
+#copy-experience-btn:hover{
+  background:#b83b3b;
+}
+</style>
+</head>
+
+<body>
+<div id="game-container">
+  <img id="bg-img" src="bg_start.jpg" alt="背景">
+  <img id="avatar" src="">
+  
+  <!-- 剧情进度条（正上方） -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="progress-text" id="progressText">剧情进度: 0%</div>
+  </div>
+
+  <!-- 左侧按钮组 -->
+  <div style="position:fixed;top:10px;left:10px;z-index:9999;display:flex;flex-direction:column;gap:8px;">
+    <button onclick="openMapModal()" style="padding:8px 12px;background:#882a2a;color:white;border:none;border-radius:6px;cursor:pointer;">北京中轴线全览</button>
+    <button onclick="openKnowledgeModal()" style="padding:8px 12px;background:#882a2a;color:white;border:none;border-radius:6px;cursor:pointer;">中轴线知识科普</button>
+    <button onclick="window.location.href='副本体验.html'" style="padding:8px 12px;background:#882a2a;color:white;border:none;border-radius:6px;cursor:pointer;">副本体验</button>
+  </div>
+
+  <!-- 文化小弹窗 -->
+  <div class="culture-modal" id="cultureModal" style="display:none;">
+    <h3 id="cultureTitle"></h3>
+    <p id="cultureContent"></p>
+    <button class="modal-close" onclick="closeCultureModal()">关闭</button>
+  </div>
+
+  <!-- 知识科普弹窗 -->
+  <div class="knowledge-modal" id="knowledgeModal" style="display:none;">
+    <h3>中轴线文化知识</h3>
+    <div id="knowledgeContent"></div>
+    <button class="modal-close" onclick="closeKnowledgeModal()">关闭</button>
+  </div>
+
+  <div class="control">
+    <button onclick="toggleBGM()">音乐</button>
+    <button onclick="saveGame()">存档</button>
+    <button onclick="loadGame()">读档</button>
+  </div>
+
+  <!-- 中轴线全览地图弹窗 -->
+  <div class="modal" id="mapModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:780px;background:rgba(0,0,0,0.9);border:2px solid #e9c489;border-radius:14px;padding:24px 30px;z-index:10000;box-shadow:0 0 30px rgba(233,196,137,0.3);">
+    <h3 style="color:#e9c489;margin-top:0;font-size:18px;">北京中轴线全览</h3>
+    <p style="color:#f5e6d3;line-height:1.6;">北京中轴线南起永定门，北至钟鼓楼，全长约7.8公里，贯穿外城、内城、皇城、紫禁城，是中国古代都城规划的巅峰之作。</p>
+    <p style="color:#f5e6d3;line-height:1.6;">核心节点：永定门 → 正阳门 → 天安门 → 端门 → 午门 → 太和殿 → 景山 → 钟鼓楼</p>
+    <p style="color:#f5e6d3;line-height:1.6;">核心理念：居中为尊、左祖右社、九五之尊、中庸和谐、家国一体、天人合一</p>
+    <button class="modal-close" onclick="closeMapModal()" style="margin-top:16px;padding:8px 16px;background:#9a3333;color:white;border:none;border-radius:6px;cursor:pointer;">关闭</button>
+  </div>
+
+  <div class="story-box">
+    <div class="title" id="title"></div>
+    <div class="content" id="text"></div>
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
+
+<audio id="bgm" loop>
+<script>
+let scene = "start";
+let typingTimer = null;
+let progress = 0;
+let totalScenes = 0;
+let unlockedKnowledge = [];
+
+// 中轴线文化知识数据
+const cultureKnowledge = {
+  start: {
+    title: "中轴线的起源",
+    content: "北京中轴线起源于元代，形成于明代，完善于清代，是中国古代都城规划的杰出代表。它南起永定门，北至钟鼓楼，全长约7.8公里，贯穿外城、内城、皇城、紫禁城，体现了中国传统的'居中为尊'理念。"
+  },
+  b1_1: {
+    title: "中轴线的礼制意义",
+    content: "中轴线不仅是城市的地理轴线，更是中国古代礼制的象征。它体现了'天人合一'的哲学思想，皇帝作为'天子'，居住在中轴线的核心位置，象征着天下的中心。"
+  },
+  b1_4: {
+    title: "中和殿的寓意",
+    content: "中和殿是紫禁城中轴线上的重要宫殿，其名称取自《礼记》：'喜怒哀乐之未发谓之中，发而皆中节谓之和'。中和殿是皇帝在大典前休息和接受朝拜的地方，体现了儒家的中庸之道。"
+  },
+  b1_7: {
+    title: "中轴线的建筑规制",
+    content: "中轴线上的建筑严格遵循等级制度，太和殿作为最高等级的宫殿，面阔九间，进深五间，象征'九五之尊'。建筑的高度、开间、色彩等都有严格的规定，体现了封建社会的等级秩序。"
+  },
+  b2_1: {
+    title: "中轴线的历史沿革",
+    content: "北京中轴线的历史可以追溯到元大都时期，当时的设计者刘秉忠按照《周礼·考工记》的理念规划了大都城，确立了南北中轴线。明代朱棣迁都北京后，对中轴线进行了延伸和完善，清代基本保持了明代的格局。"
+  },
+  b2_4: {
+    title: "中轴线的空间布局",
+    content: "中轴线的空间布局遵循'前殿后寝'的原则，前部为处理朝政的宫殿区，后部为皇帝和后妃居住的生活区。这种布局体现了中国传统的'家国同构'思想，将家庭伦理与国家治理相结合。"
+  },
+  b2_6: {
+    title: "景山的作用",
+    content: "景山是中轴线上的最高点，原名'万岁山'，是明代为了营造'背山面水'的风水格局而堆筑的。景山不仅是重要的景观节点，也是保卫紫禁城的战略要地，体现了中国传统的风水理念。"
+  },
+  b3_1: {
+    title: "中轴线的文化内涵",
+    content: "中轴线承载了丰富的文化内涵，它不仅是城市的骨架，更是中国传统文化的象征。从南端的永定门到北端的钟鼓楼，每一个节点都蕴含着深厚的历史文化底蕴，是中华民族智慧的结晶。"
+  },
+  b3_7: {
+    title: "中轴线的保护",
+    content: "北京中轴线于2021年被列入《世界遗产名录》，成为中国第56项世界遗产。保护中轴线不仅是保护历史文化遗产，更是传承中华民族的文化根脉，让后人能够感受到中国古代都城规划的卓越成就。"
+  }
+};
+
+const img = {
+  bg: {
+    start:    "bg_start.jpg",
+    palace:   "bg_palace.jpg",
+    zhonghe:  "bg_zhonghe.jpg",
+    jingshan: "bg_jingshan.jpg",
+    cold:     "bg_cold.jpg",
+    end:      "bg_end.jpg"
+  },
+  ava: {
+    normal: "av_normal.png",
+    happy:  "av_happy.png",
+    sad:    "av_sad.png",
+    cold:   "av_cold.png"
+  }
+};
+
+// ======================
+// 新版剧情：文化加强版
+// ======================
+const data = {
+start:{
+title:"太和朝贺·中轴龙脉",
+text:"【乾隆元年·元旦大典】\n紫禁城中轴线，南起永定门，北至钟鼓楼，纵贯京城七里，\n居中为尊，左右对称，是天下秩序的象征。\n\n今日大典，你身为贵妃立于太和殿前，\n青衣伴身，书香门第出身，深谙中轴线礼制文脉。\n一步踏错，便是失仪；一言得当，可传千秋。\n\n你将以何种姿态，面对这条家国中轴？",
+bg:"start",av:"normal",
+opts:[
+  {text:"严守礼制，行止有度",to:"b1_1"},
+  {text:"畅述文脉，以才自显",to:"b2_1"},
+  {text:"静观不语，藏智于心",to:"b3_1"}
+]},
+
+// ======================
+// 礼制线：中轴线“礼”
+// ======================
+b1_1:{
+title:"礼制分支",
+text:"中轴线以“中”为贵，以“轴”为序。\n你整理衣饰，步幅合礼，\n自午门入殿，步步皆合《大清会典》。\n居中而行，不偏不倚，方合帝王之都规制。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"紧随皇后，守尊卑之序",to:"b1_2"},
+  {text:"特立独行，引人注目",to:"b1_11"},
+]},
+b1_2:{
+title:"礼制分支",
+text:"丹陛九级，对应九五之尊，\n台阶、开间、屋脊，皆以中轴为心对称排布。\n旁有低位嫔妾慌乱欲踏错阶位。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"目不斜视，严守仪轨",to:"b1_3"},
+  {text:"轻声提醒，不违大体",to:"b1_3"}
+]},
+b1_3:{
+title:"礼制分支",
+text:"朝贺礼毕，天子御临中和殿。\n中和取“中庸和谐”之意，\n是中轴线上“礼”与“和”的关键节点。\n内侍传召，命你入内应对。",
+bg:"zhonghe",av:"normal",
+opts:[
+  {text:"整肃衣冠，谨遵入内",to:"b1_4"},
+  {text:"谦辞告退，不慕亲近",to:"b1_4"}
+]},
+b1_4:{
+title:"礼制分支",
+text:"天子问：\n中和殿与太和殿，同为中轴正殿，规制何异？",
+bg:"zhonghe",av:"normal",
+opts:[
+  {text:"太和主政，中和守礼，功用不同",to:"b1_5"},
+  {text:"中者为正，和者为顺，格局不同",to:"b1_5"}
+]},
+b1_5:{
+title:"礼制分支",
+text:"皇后欲重修《朝贺礼册》，\n需严格对应中轴线空间秩序：\n午门、太和殿、乾清宫、景山，各有礼仪等级。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"主动请命，校勘礼制",to:"b1_6"},
+  {text:"静待吩咐，不多言语",to:"b1_6"}
+]},
+b1_6:{
+title:"礼制分支",
+text:"你发现旧册记载有误：\n景山并非单纯游赏之地，\n而是中轴线“镇山定心”之制高点，\n礼册却将其降格为后花园。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"据实禀明，以正史官",to:"b1_7"},
+  {text:"默记于心，不与人争",to:"b1_7"}
+]},
+b1_7:{
+title:"礼制分支",
+text:"你查阅《工部营造册》，\n中轴线金砖、阶石、开间数目，\n皆暗合“天人合一、居中不偏”的古制。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"逐条记录，严谨考证",to:"b1_8"},
+  {text:"略观大意，不求甚解",to:"b1_8"}
+]},
+b1_8:{
+title:"礼制分支",
+text:"皇后命你绘制《中轴线礼制全图》，\n需自永定门至钟鼓楼，\n空间、等级、礼仪、祭祀一一对应。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"绘制全线，体现整体格局",to:"b1_9"},
+  {text:"仅绘宫廷，聚焦核心礼仪",to:"b1_9"}
+]},
+b1_9:{
+title:"礼制分支",
+text:"天子见图谱井然有序，暗合家国秩序，\n龙颜大悦，问你想要何等赏赐。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"只求家族安稳，不慕荣宠",to:"b1_10"},
+  {text:"求赐中轴线古籍，以研文脉",to:"b1_10"}
+]},
+b1_10:{
+title:"礼制分支",
+text:"皇后见你深谙礼制，\n欲请你协掌后宫仪轨，\n以中轴线之序，整肃六宫风范。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"欣然领命，以礼立身",to:"end1_1"},
+  {text:"婉言推辞，守拙自保",to:"end1_2"},
+  {text:"量力而行，不卑不亢",to:"end1_3"}
+]},
+b1_11:{
+title:"礼制分支.坏结局",
+text:"你因为不守礼法，影响大典庄严肃穆的氛围，\n皇后虽没有当面寻你的错处，但事后你被冷遇，\n在皇帝那边也失了宠爱，位分逐渐降低，\n最后与青灯古佛常伴一生。",
+bg:"palace",av:"normal",reward:"惩罚：无奖励，憾逝结局",
+opts:[]},
+
+// ======================
+// 才情线：中轴线“文”
+// ======================
+b2_1:{
+title:"才情分支",
+text:"你心中默诵中轴线沿革：\n元起大都，明成规制，清集大成，\n一条轴线，承载三朝京畿气象。\n你静待时机，愿以文脉自显。",
+bg:"palace",av:"happy",
+opts:[
+  {text:"从容静候，观势而言",to:"b2_2"},
+  {text:"微显气度，引人注意",to:"b2_2"}
+]},
+b2_2:{
+title:"才情分支",
+text:"百官肃立，中轴威严尽显。\n你在心中梳理格局：\n前殿为政，后庭为居，景山为镇，钟鼓为报时，\n一城一心，一中贯之。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"以家国天下立意",to:"b2_3"},
+  {text:"以建筑营造立意",to:"b2_3"}
+]},
+b2_3:{
+title:"才情分支",
+text:"外邦使臣好奇发问：\n“贵国京城一条长线贯通南北，究竟何意？”\n殿内一时无人应答。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"观天子表情，从容出列",to:"b2_4"},
+  {text:"主动出列，直言中轴之道",to:"b2_4"}
+]},
+b2_4:{
+title:"才情分支",
+text:"你从容作答：\n\"中轴者，居中为正，贯通南北。\n南起永定门，祈天下安定；\n北至钟鼓楼，司四时晨昏。\n左祖右社，前朝后市，\n一城一心，一如天下一心。\"\n天子颔首赞许。",
+bg:"palace",av:"happy",
+opts:[
+  {text:"谦逊告退，不骄不傲",to:"b2_5"},
+  {text:"坦言自幼研习中轴文脉",to:"b2_5"}
+]},
+b2_5:{
+title:"才情分支",
+text:"天子指太和殿屋脊十兽，\n问其与中轴线有何关联。",
+bg:"palace",av:"happy",
+opts:[
+  {text:"十兽守中，镇国安邦，对应中轴至尊",to:"b2_6"},
+  {text:"兽数越多，等级越高，中轴为最尊",to:"b2_6"}
+]},
+b2_6:{
+title:"才情分支",
+text:"天子携你同登景山，\n俯瞰中轴线如长剑纵贯京城，\n南可见市井炊烟，北可见宫阙重重。",
+bg:"jingshan",av:"happy",
+opts:[
+  {text:"论景山为中轴定心，镇国安邦",to:"b2_7"},
+  {text:"赞风景壮丽，气象万千",to:"b2_7"}
+]},
+b2_7:{
+title:"才情分支",
+text:"陛下大悦，命你主持\n“中轴线文化展”，\n向宗室、百官、使臣展示中轴文明。",
+bg:"palace",av:"happy",
+opts:[
+  {text:"联合多宫，协同筹办",to:"b2_8"},
+  {text:"亲力亲为，精心布展",to:"b2_8"}
+]},
+b2_8:{
+title:"才情分支",
+text:"后宫有人暗地非议，\n说你卖弄才学，沽名钓誉，\n借中轴线博取圣宠。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"不理流言，专心布展",to:"b2_9"},
+  {text:"向皇后禀明心意，以示坦荡",to:"b2_9"}
+]},
+b2_9:{
+title:"才情分支",
+text:"开展之日，你为众人讲解中轴线。\n你更侧重：",
+bg:"palace",av:"happy",
+opts:[
+  {text:"中轴之道：家国秩序、天下同心",to:"b2_10"},
+  {text:"营造之妙：对称布局、匠心营造",to:"b2_10"}
+]},
+b2_10:{
+title:"才情分支",
+text:"帝欲重修中轴线部分地段，\n命你参与规划，\n结合文化与礼制，给出建言。",
+bg:"palace",av:"happy",
+opts:[
+  {text:"审慎建言，以文化保护为先",to:"end2_1"},
+  {text:"推辞不就，专研文脉传播",to:"end2_2"},
+  {text:"愿总领其事，一展抱负",to:"end2_3"},
+  {text:"借机为家族谋得工程利益",to:"end2_4"}
+]},
+
+// ======================
+// 隐忍线：中轴线“静”
+// ======================
+b3_1:{
+title:"隐忍分支",
+text:"深宫如城，中轴如镜。\n你深知：居中者最险，居外者自安。\n见众人争相趋奉，你刻意缓步退后，\n目光落在远处的中轴御道，默然观想。",
+bg:"palace",av:"sad",
+opts:[
+  {text:"静观中轴格局，远离纷争",to:"b3_2"},
+  {text:"低头敛眉，不与人对视",to:"b3_2"}
+]},
+b3_2:{
+title:"隐忍分支",
+text:"行走在中轴御道旁，\n有人故意冲撞，踩住你的衣摆，\n欲使你当众失态。",
+bg:"palace",av:"sad",
+opts:[
+  {text:"不动声色，轻轻抽身",to:"b3_3"},
+  {text:"隐忍退让，当作无意",to:"b3_3"}
+]},
+b3_3:{
+title:"隐忍分支",
+text:"礼毕之后，众人争相上前谢恩，\n围向太和殿丹陛。\n你不愿卷入其中。",
+bg:"palace",av:"sad",
+opts:[
+  {text:"悄然退至侧廊，远观中轴",to:"b3_4"},
+  {text:"随人流一同退下",to:"b3_4"}
+]},
+b3_4:{
+title:"隐忍分支",
+text:"回到寝宫，侍女青禾不解：\n“娘娘才识过人，为何不在御前讲述中轴线典故？”",
+bg:"palace",av:"normal",
+opts:[
+  {text:"“我只求安稳，不求闻达。”",to:"b3_5"},
+  {text:"“我自研读，不必示人。”",to:"b3_5"}
+]},
+b3_5:{
+title:"隐忍分支",
+text:"皇后听闻你熟知文史，\n派人前来，召你入长春堂议事，\n欲问中轴线相关掌故。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"称病婉拒，不涉宫廷是非",to:"b3_6"},
+  {text:"奉命前往，但少言慎行",to:"b3_6"}
+]},
+b3_6:{
+title:"隐忍分支",
+text:"有高位嫔妃见你沉静寡言，\n派人前来拉拢，\n欲结为一派，在后宫互相扶持。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"直言回绝，不结党营私",to:"b3_7"},
+  {text:"委婉推脱，虚与委蛇",to:"b3_7"}
+]},
+b3_7:{
+title:"隐忍分支",
+text:"天子偶然听闻你静心读书，\n特赏赐一套《京城中轴线考》古籍，\n以示嘉奖。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"闭门研读，深究古今变迁",to:"b3_8"},
+  {text:"谢恩收存，不再轻易外出",to:"b3_8"}
+]},
+b3_8:{
+title:"隐忍分支",
+text:"你日夜研读，渐渐胸中自有一幅中轴线全图，\n从永定门到钟鼓楼，\n街巷、坛庙、宫阙、城楼，一一了然。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"清晨登楼，实地对照观察",to:"b3_9"},
+  {text:"闭门默绘，不出宫门一步",to:"b3_9"}
+]},
+b3_9:{
+title:"隐忍分支",
+text:"你所绘草图精妙绝伦，\n连老宫匠见之都惊叹不已，\n此事辗转传入天子耳中。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"惶恐推辞，不敢献艺",to:"b3_10"},
+  {text:"奉命呈上，不多加解释",to:"b3_10"}
+]},
+b3_10:{
+title:"隐忍分支",
+text:"天子见你胸有丘壑，\n命你完善《皇家建筑全图》，\n专职记录中轴线古今形制。",
+bg:"palace",av:"normal",
+opts:[
+  {text:"专心考证，终老于文墨",to:"end3_1"},
+  {text:"淡然应承，万事随心",to:"end3_2"},
+  {text:"恳请归乡，远离京华是非",to:"end3_3"}
+]},
+
+// ======================
+// 结局（文化升华）
+// ======================
+end1_1:{
+title:"【结局·礼制垂范·名留宫记】",
+text:"你以中轴线礼制立身，\n整肃后宫仪轨，\n让尊卑有序、中正和谐之风遍行六宫。\n你成为中轴线\"礼\"的传承者，名留宫记。",
+bg:"end",av:"happy",reward:"奖励：锦绣朝服、礼制守护者金徽章、文创市集8.8折折扣券*1",opts:[]},
+end1_2:{
+title:"【结局·中轴敬仪·帝心敬重】",
+text:"你守礼有度，不攀不比，\n以中正平和之心立身深宫。\n天子敬你沉稳，宫人服你端方，\n一生安稳，不负中轴正气。",
+bg:"end",av:"normal",reward:"奖励：素金吉服、礼仪守护者银徽章、文创市集8.8折折扣券*1",opts:[]},
+end1_3:{
+title:"【结局·守礼安度·家族荣康】",
+text:"你恪守中轴线\"中庸适度\"之道，\n不争先、不冒进、不失态。\n家族因你安稳，门梁因你保全，\n一世平和，便是人间难得。",
+bg:"end",av:"normal",reward:"奖励：素色锦服、守礼安然徽章、文创市集8.8折折扣券*1",opts:[]},
+
+end2_1:{
+title:"【结局·文脉传扬·帝心挚爱】",
+text:"你让天下人知晓：\n中轴线不只是一条线，\n而是三朝文脉、家国秩序、天下同心。\n你成为中轴线文化的代言人，盛宠不衰，名留青史。",
+bg:"end",av:"happy",reward:"奖励：鎏金凤冠朝服、文脉传扬者钻石徽章、文创市集8.8折折扣券*1",opts:[]},
+end2_2:{
+title:"【结局·才名内敛·深宫荣宠】",
+text:"你胸藏中轴千古事，却不轻易张扬。\n有才而不傲，有识而不狂，\n深得天子信任与敬重，\n一生荣宠安稳，无人可及。",
+bg:"end",av:"happy",reward:"奖励：绣凤软缎朝服、中轴才俊徽章、文创市集8.8折折扣券*1",opts:[]},
+end2_3:{
+title:"【结局·恃宠揽权·半世沉浮】",
+text:"你以中轴线之才身居高位，\n权宠加身，风光无限。\n然高处不胜寒，中轴虽正，人心难测，\n半生起落，令人叹。",
+bg:"end",av:"normal",reward:"奖励：镶金常服、揽权荣宠者徽章、文创市集9.5折折扣券*1",opts:[]},
+end2_4:{
+title:"【结局·深宫憾逝·千古遗恨】",
+text:"你借中轴线谋私，\n失了中正之心，违了天下之道。\n天子震怒，贬入冷宫，\n一代才情，终究负于一条中正之轴。",
+bg:"cold",av:"cold",reward:"惩罚：无奖励，憾逝结局",opts:[]},
+
+end3_1:{
+title:"【结局·文脉隐士·深宫安然】",
+text:"你一生潜心考证中轴线古今形制，\n不涉纷争，不慕荣华。\n深宫似海，你自守一心，\n以笔墨记录中轴，安然终老。",
+bg:"end",av:"normal",reward:"奖励：素色棉麻常服、文脉隐士徽章、文创市集9折折扣券*1",opts:[]},
+end3_2:{
+title:"【结局·佛系避世·无争安稳】",
+text:"你效法中轴静默，\n不怒不争，不悲不喜。\n红尘喧嚣与你无关，\n宫墙之内，你得一份自在平安。",
+bg:"end",av:"normal",reward:"奖励：素布常服、无争安然徽章、文创市集9折折扣券*1",opts:[]},
+end3_3:{
+title:"【结局·离宫归隐·红尘自在】",
+text:"你看透京华烟云，\n恳请归乡，远离中轴线是非。\n从此山水相逢，再无宫墙束缚，\n一身自由，不负此生。",
+bg:"end",av:"happy",reward:"奖励：江南素衣、离宫自在者徽章、文创市集9折折扣券*1",opts:[]}
+};
+
+// 剧情节点总数，用于计算进度
+totalScenes = Object.keys(data).length;
+
+// 预加载所有背景图
+function preloadImages() {
+  console.log("===== 开始预加载背景图 =====");
+  const bgKeys = Object.keys(img.bg);
+  bgKeys.forEach(key => {
+    const imgPath = './' + img.bg[key];
+    const image = new Image();
+    image.onload = function() {
+      console.log("✓ 背景图加载成功:", img.bg[key]);
+    };
+    image.onerror = function() {
+      console.log("✗ 背景图加载失败:", img.bg[key]);
+    };
+    image.src = imgPath;
+  });
+  console.log("===== 背景图预加载请求已发送 =====");
+}
+
+// 确保DOM加载完成后再执行
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", function() {
+    console.log("DOM加载完成，开始初始化游戏");
+    console.log("data对象是否存在:", typeof data !== "undefined");
+    console.log("初始场景:", scene);
+    preloadImages();
+    loadUnlockedKnowledge();
+    render();
+  });
+} else {
+  console.log("DOM已加载，开始初始化游戏");
+  console.log("data对象是否存在:", typeof data !== "undefined");
+  console.log("初始场景:", scene);
+  preloadImages();
+  loadUnlockedKnowledge();
+  render();
+}
+
+// 打字机
+function typeText(str, el){
+  clearTimeout(typingTimer);
+  el.innerHTML = "";
+  let i=0;
+  function next(){
+    if(i<str.length){
+      el.innerHTML = str.substring(0,i+1)+'<span class="typing-cursor">|</span>';
+      i++; typingTimer=setTimeout(next,35);
+    }else el.innerHTML=str;
+  }
+  next();
+}
+
+// 自动换背景+立绘
+function render(){
+  try {
+    console.log("开始渲染场景:", scene);
+    const s = data[scene];
+    if (!s) {
+      console.error("场景不存在:", scene);
+      scene = "start";
+      render();
+      return;
+    }
+    console.log("场景数据:", s);
+    
+    const bgElement = document.getElementById("bg-img");
+    const avatarElement = document.getElementById("avatar");
+    const titleElement = document.getElementById("title");
+    const textElement = document.getElementById("text");
+    const choicesElement = document.getElementById("choices");
+    
+    console.log("DOM元素:", {
+      bgElement: !!bgElement,
+      avatarElement: !!avatarElement,
+      titleElement: !!titleElement,
+      textElement: !!textElement,
+      choicesElement: !!choicesElement
+    });
+    
+    if (bgElement) {
+      const bgFile = img.bg[s.bg];
+      console.log("设置背景图:", bgFile);
+      bgElement.src = bgFile;
+      
+      // 控制人物立绘显示/隐藏
+      const avatarElement = document.getElementById("avatar");
+      if (avatarElement) {
+        // 结局场景和景山场景不显示立绘
+        if (scene.startsWith("end") || bgFile === "bg_jingshan.jpg") {
+          avatarElement.style.display = "none";
+        } else {
+          avatarElement.style.display = "block";
+        }
+      }
+    }
+    if (avatarElement) {
+      avatarElement.src = img.ava[s.av] || img.ava.normal;
+      console.log("立绘设置为:", img.ava[s.av] || img.ava.normal);
+    }
+    if (titleElement) {
+      titleElement.innerText = s.title;
+      console.log("标题设置为:", s.title);
+    }
+    
+    // 计算剧情进度
+    updateProgress();
+    
+    // 显示文化弹窗（如果有）
+    showCultureModal();
+    
+    // 为好结局添加文创市集折扣券奖励
+    let rewardText = s.reward || "";
+    if (s.title && s.title.includes("【结局·")) {
+      if (!s.title.includes("坏结局") && (!s.reward || !s.reward.includes("惩罚"))) {
+        rewardText += (rewardText ? "\n" : "") + "额外奖励：文创市集专属8折折扣券*1";
+      }
+    }
+    
+    let t = s.text + (rewardText ? "\n\n"+rewardText : "");
+    console.log("文本内容:", t);
+    if (textElement) {
+      typeText(t, textElement);
+      console.log("文本已设置");
+    }
+    if (choicesElement) {
+      choicesElement.innerHTML = "";
+      if (s.opts && Array.isArray(s.opts)) {
+        console.log("选项数量:", s.opts.length);
+        s.opts.forEach(o=>{
+          let b = document.createElement("button");
+          b.className="choice"; b.innerText=o.text;
+          b.onclick=()=>{scene=o.to;render();};
+          choicesElement.appendChild(b);
+          console.log("添加选项:", o.text);
+        });
+      }
+    }
+  } catch (error) {
+    console.error("渲染时出错:", error);
+  }
+}
+
+// 更新剧情进度
+function updateProgress(){
+  try {
+    // 简单的进度计算：根据当前场景在数据中的位置
+    const sceneKeys = Object.keys(data);
+    const currentIndex = sceneKeys.indexOf(scene);
+    if (currentIndex === -1) {
+      progress = 0;
+    } else {
+      progress = Math.round((currentIndex + 1) / sceneKeys.length * 100);
+    }
+    
+    // 更新进度条
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    if (progressBar && progressText) {
+      progressBar.style.width = progress + "%";
+      progressText.textContent = `剧情进度: ${progress}%`;
+    }
+  } catch (error) {
+    console.error("更新进度时出错:", error);
+  }
+}
+
+function toggleBGM(){
+  const a = document.getElementById("bgm");
+  a.src = "https://www.bensound.com/bensound-music/bensound-loungedelic.mp3";
+  a.paused?a.play():a.pause();
+}
+
+// 显示文化弹窗
+function showCultureModal(){
+  const knowledge = cultureKnowledge[scene];
+  if (knowledge && !unlockedKnowledge.includes(scene)) {
+    // 解锁知识
+    unlockedKnowledge.push(scene);
+    // 保存解锁状态
+    saveUnlockedKnowledge();
+    
+    // 显示弹窗
+    const modal = document.getElementById("cultureModal");
+    const title = document.getElementById("cultureTitle");
+    const content = document.getElementById("cultureContent");
+    
+    if (modal && title && content) {
+      title.textContent = knowledge.title;
+      content.textContent = knowledge.content;
+      modal.style.display = "block";
+    }
+  }
+}
+
+// 关闭文化弹窗
+function closeCultureModal(){
+  const modal = document.getElementById("cultureModal");
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+
+// 打开知识科普弹窗
+function openKnowledgeModal(){
+  const modal = document.getElementById("knowledgeModal");
+  const content = document.getElementById("knowledgeContent");
+  
+  if (modal && content) {
+    // 生成知识内容
+    let knowledgeHTML = "";
+    if (unlockedKnowledge.length === 0) {
+      knowledgeHTML = "<p>暂无解锁的知识内容，请继续游戏探索。</p>";
+    } else {
+      unlockedKnowledge.forEach(key => {
+        const knowledge = cultureKnowledge[key];
+        if (knowledge) {
+          knowledgeHTML += `
+            <div class="knowledge-item">
+              <h4>${knowledge.title}</h4>
+              <p>${knowledge.content}</p>
+            </div>
+          `;
+        }
+      });
+    }
+    content.innerHTML = knowledgeHTML;
+    modal.style.display = "block";
+  }
+}
+
+// 关闭知识科普弹窗
+function closeKnowledgeModal(){
+  const modal = document.getElementById("knowledgeModal");
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+
+// 保存解锁的知识
+function saveUnlockedKnowledge(){
+  localStorage.setItem("unlockedKnowledge", JSON.stringify(unlockedKnowledge));
+}
+
+// 加载解锁的知识
+function loadUnlockedKnowledge(){
+  const saved = localStorage.getItem("unlockedKnowledge");
+  if (saved) {
+    try {
+      unlockedKnowledge = JSON.parse(saved);
+    } catch (e) {
+      unlockedKnowledge = [];
+    }
+  }
+}
+
+function saveGame(){
+  const saveData = {
+    scene: scene,
+    progress: progress,
+    unlockedKnowledge: unlockedKnowledge
+  };
+  localStorage.setItem("save", JSON.stringify(saveData));
+  alert("存档成功");
+}
+function loadGame(){
+  let saveData = localStorage.getItem("save");
+  if(saveData){
+    try {
+      const data = JSON.parse(saveData);
+      scene = data.scene || "start";
+      progress = data.progress || 0;
+      unlockedKnowledge = data.unlockedKnowledge || [];
+      render();
+      alert("读档成功");
+    } catch (e) {
+      // 兼容旧存档格式
+      scene = saveData;
+      loadUnlockedKnowledge();
+      render();
+      alert("读档成功");
+    }
+  }
+}
+function goto(p){alert("来到："+p);}
+
+// 打开中轴线全览弹窗
+function openMapModal(){
+  const modal = document.getElementById("mapModal");
+  if (modal) {
+    modal.style.display = "block";
+  }
+}
+
+// 关闭中轴线全览弹窗
+function closeMapModal(){
+  const modal = document.getElementById("mapModal");
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+
+// 副本体验相关函数
+function openCopyExperience() {
+  const copyExperience = document.getElementById("copy-experience");
+  if (copyExperience) {
+    copyExperience.style.display = "flex";
+  }
+}
+
+function closeCopyExperience() {
+  const copyExperience = document.getElementById("copy-experience");
+  if (copyExperience) {
+    copyExperience.style.display = "none";
+  }
+}
+
+function selectCharacter(character) {
+  if (character === "贵妃") {
+    // 进入贵妃剧情
+    closeCopyExperience();
+    scene = "start";
+    progress = 0;
+    render();
+  } else {
+    // 其他角色显示未开放提示
+    const modal = document.getElementById("not-open-modal");
+    if (modal) {
+      modal.style.display = "block";
+    }
+  }
+}
+
+function closeNotOpenModal() {
+  const modal = document.getElementById("not-open-modal");
+  if (modal) {
+    modal.style.display = "none";
+  }
+}
+</script>
+  
+  <!-- 副本体验界面 -->
+  <div id="copy-experience">
+    <h2>角色选择</h2>
+    <div class="character-grid">
+      <div class="character-card" onclick="selectCharacter('贵妃')">
+        <img src="av_normal.png" alt="贵妃">
+        <h3>贵妃</h3>
+        <p>深宫之中的尊贵妃嫔，体验中轴线礼制与权谋</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('读书人')">
+        <img src="av_normal.png" alt="读书人">
+        <h3>读书人</h3>
+        <p>饱读诗书的文人，探索中轴线文化与历史</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('民间女子')">
+        <img src="av_normal.png" alt="民间女子">
+        <h3>民间女子</h3>
+        <p>普通百姓，感受中轴线与市井生活的联系</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('农民')">
+        <img src="av_normal.png" alt="农民">
+        <h3>农民</h3>
+        <p>勤劳朴实的农民，见证中轴线的变迁</p>
+      </div>
+      <div class="character-card" onclick="selectCharacter('商人')">
+        <img src="av_normal.png" alt="商人">
+        <h3>商人</h3>
+        <p>精明能干的商人，体验中轴线周边的商业文化</p>
+      </div>
+    </div>
+    <button class="back-button" onclick="closeCopyExperience()">返回</button>
+  </div>
+  
+  <!-- 未开放提示 -->
+  <div id="not-open-modal">
+    <h3>剧情暂未开放</h3>
+    <p>该角色的剧情正在开发中，敬请期待！</p>
+    <button class="modal-close" onclick="closeNotOpenModal()">关闭</button>
+  </div>
+</body>
+</html>

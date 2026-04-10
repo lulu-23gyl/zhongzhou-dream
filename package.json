@@ -1,0 +1,17 @@
+{
+  "name": "zhongzhou-dream",
+  "version": "1.0.0",
+  "description": "中轴织梦录 - 北京中轴线文化探索平台",
+  "scripts": {
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "install:all": "npm run install:backend && npm run install:frontend",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "init-db": "cd backend && npm run init-db",
+    "start": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
